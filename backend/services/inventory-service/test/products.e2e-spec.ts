@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { app, prisma } from './setup';
 import { CreateProductDto } from '../src/modules/products/dto/create-product.dto';
 
