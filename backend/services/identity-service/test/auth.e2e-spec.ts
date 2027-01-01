@@ -107,6 +107,7 @@ describe('AuthController (e2e)', () => {
 
   describe('/api/auth/refresh (POST)', () => {
     let refreshToken: string;
+    let accessToken: string;
 
     beforeEach(async () => {
       const loginResponse = await request(app.getHttpServer())
@@ -115,6 +116,7 @@ describe('AuthController (e2e)', () => {
         .expect(HttpStatus.OK);
 
       refreshToken = loginResponse.body.refreshToken;
+      accessToken = loginResponse.body.accessToken;
     });
 
     it('should refresh access token', async () => {
@@ -131,7 +133,7 @@ describe('AuthController (e2e)', () => {
         refreshToken: expect.any(String),
       });
 
-      expect(response.body.accessToken).not.toBe(loginResponse.body.accessToken);
+      expect(response.body.accessToken).not.toBe(accessToken);
       expect(response.body.refreshToken).not.toBe(refreshToken);
     });
 

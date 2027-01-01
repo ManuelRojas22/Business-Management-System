@@ -18,8 +18,9 @@ beforeAll(async () => {
   await app.init();
 
   prisma = app.get(PrismaService);
-  
-  // Clean database before tests
+});
+
+beforeEach(async () => {
   await prisma.user.deleteMany();
 });
 
