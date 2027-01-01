@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Plus, Search, Edit, Trash2, AlertCircle, ChevronLeft, ChevronRight, Filter, X } from 'lucide-react';
+import { Search, Edit, Trash2, AlertCircle, ChevronLeft, ChevronRight, Filter, X, LogOut, User } from 'lucide-react';
 import { Product, ProductQueryParams, PaginatedResponse } from '@/types/product';
 import { api } from '@/lib/api';
 import { formatCurrency, formatDate } from '@/lib/utils';
@@ -10,8 +10,10 @@ import { Input } from '@/components/Input';
 import { Modal } from '@/components/Modal';
 import { Table } from '@/components/Table';
 import { ProductForm } from '@/components/ProductForm';
+import { useAuth } from '@/context/AuthContext';
 
 export default function ProductsPage() {
+  const { user, logout } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -93,9 +95,8 @@ export default function ProductsPage() {
     }
   };
 
-  const openCreateModal = () => {
-    setEditingProduct(null);
-    setIsModalOpen(true);
+  const handleLogout = async () => {
+    await logout();
   };
 
   const openEditModal = (product: Product) => {
@@ -200,10 +201,16 @@ export default function ProductsPage() {
             <h1 className="text-3xl font-bold text-gray-900">Products</h1>
             <p className="mt-1 text-sm text-gray-500">Manage your product inventory</p>
           </div>
-          <Button onClick={openCreateModal}>
-            <Plus className="w-4 h-4 mr-2" />
-            Add Product
-          </Button>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-lg">
+              <User className="w-5 h-5 text-gray-400" />
+              <span className="text-sm text-gray-700">{user?.name || user?.email}</span>
+            </div>
+            <Button variant="ghost" size="sm" onClick={handleLogout}>
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </div>
         </div>
 
         {/* Error Alert */}
