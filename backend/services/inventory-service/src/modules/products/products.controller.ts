@@ -6,15 +6,17 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   HttpCode,
   HttpStatus,
   ParseUUIDPipe,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { ProductResponseDto } from './dto/product.response.dto';
+import { ProductQueryDto, PaginatedResult, ProductSortBy, SortOrder } from './dto/product-query.dto';
 
 @ApiTags('products')
 @Controller('inventory/products')
@@ -35,14 +37,37 @@ export class ProductsController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all products' })
+  @ApiOperation({ summary: 'Get all products with pagination, search, and filter' })
+  @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number', example: 1 })
+  @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Items per page', example: 10 })
+  @ApiQuery({ name: 'search', required: false, type: String, description: 'Search by name or SKU' })
+  @ApiQuery({ name: 'minPrice', required: false, type: Number, description: 'Minimum price filter' })
+  @ApiQuery({ name: 'maxPrice', required: false, type: Number, description: 'Maximum price filter' })
+  @ApiQuery({ name: 'sortBy', required: false, enum: ProductSortBy, description: 'Sort field', example: 'createdAt' })
+  @ApiQuery({ name: 'sortOrder', required: false, enum: SortOrder, description: 'Sort order', example: 'desc' })
   @ApiResponse({
     status: 200,
-    description: 'List of products',
-    type: [ProductResponseDto],
+    description: 'Paginated list of products',
+    schema: {
+      type: 'object',
+      properties: {
+        data: { type: 'array', items: { $ref: '#/components/schemas/ProductResponseDto' } },
+        meta: {
+          type: 'object',
+          properties: {
+            total: { type: 'number' },
+            page: { type: 'number' },
+            limit: { type: 'number' },
+            totalPages: { type: 'number' },
+            hasNextPage: { type: 'boolean' },
+            hasPreviousPage: { type: 'boolean' },
+          },
+        },
+      },
+    },
   })
-  async findAll(): Promise<ProductResponseDto[]> {
-    return this.productsService.findAll();
+  async findAll(@Query() query: ProductQueryDto): Promise<PaginatedResult<ProductResponseDto>> {
+    return this.productsService.findAll(query);
   }
 
   @Get(':id')

@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { Plus, Search, Edit, Trash2, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
-import { Product } from '@/types/product';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { Plus, Search, Edit, Trash2, AlertCircle, ChevronLeft, ChevronRight, Filter, X } from 'lucide-react';
+import { Product, ProductQueryParams, PaginatedResponse } from '@/types/product';
 import { api } from '@/lib/api';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { Button } from '@/components/Button';
@@ -15,24 +15,40 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [queryParams, setQueryParams] = useState<ProductQueryParams>({
+    page: 1,
+    limit: 10,
+    search: '',
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+  });
+  const [meta, setMeta] = useState<PaginatedResponse<Product>['meta']>({
+    total: 0,
+    page: 1,
+    limit: 10,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deletingProductId, setDeletingProductId] = useState<string | null>(null);
   const [submitLoading, setSubmitLoading] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
 
   const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await api.getProducts();
-      setProducts(data);
+      const response = await api.getProducts(queryParams);
+      setProducts(response.data);
+      setMeta(response.meta);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load products');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [queryParams]);
 
   useEffect(() => {
     fetchProducts();
@@ -45,7 +61,7 @@ export default function ProductsPage() {
       setIsModalOpen(false);
       await fetchProducts();
     } catch (err) {
-      throw err; // Let the form handle the error
+      throw err;
     } finally {
       setSubmitLoading(false);
     }
@@ -91,11 +107,33 @@ export default function ProductsPage() {
     setDeletingProductId(id);
   };
 
-  const filteredProducts = products.filter(
-    (product) =>
-      product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.sku.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= meta.totalPages) {
+      setQueryParams((prev) => ({ ...prev, page: newPage }));
+    }
+  };
+
+  const handleSearch = (searchTerm: string) => {
+    setQueryParams((prev) => ({ ...prev, search: searchTerm, page: 1 }));
+  };
+
+  const handleFilterChange = (filters: Partial<ProductQueryParams>) => {
+    setQueryParams((prev) => ({ ...prev, ...filters, page: 1 }));
+  };
+
+  const clearFilters = () => {
+    setQueryParams({
+      page: 1,
+      limit: 10,
+      search: '',
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+    });
+  };
+
+  const hasActiveFilters = useMemo(() => {
+    return !!(queryParams.search || queryParams.minPrice !== undefined || queryParams.maxPrice !== undefined);
+  }, [queryParams.search, queryParams.minPrice, queryParams.maxPrice]);
 
   const columns = [
     {
@@ -181,27 +219,157 @@ export default function ProductsPage() {
           </div>
         )}
 
-        {/* Search and Table */}
+        {/* Search, Filters and Table */}
         <div className="card">
           <div className="p-6 border-b border-gray-100">
-            <div className="max-w-md">
-              <Input
-                placeholder="Search products..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                label="Search"
-              />
+            <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex-1 max-w-md">
+                <Input
+                  placeholder="Search products..."
+                  value={queryParams.search || ''}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  label="Search"
+                  leftIcon={<Search className="w-4 h-4 text-gray-400" />}
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant={showFilters ? 'primary' : 'secondary'}
+                  onClick={() => setShowFilters(!showFilters)}
+                  className="whitespace-nowrap"
+                >
+                  <Filter className="w-4 h-4 mr-2" />
+                  Filters
+                </Button>
+              </div>
             </div>
+
+            {/* Advanced Filters */}
+            {showFilters && (
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Input
+                  placeholder="Min Price"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={queryParams.minPrice ?? ''}
+                  onChange={(e) => handleFilterChange({ minPrice: e.target.value ? parseFloat(e.target.value) : undefined })}
+                  label="Min Price"
+                />
+                <Input
+                  placeholder="Max Price"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={queryParams.maxPrice ?? ''}
+                  onChange={(e) => handleFilterChange({ maxPrice: e.target.value ? parseFloat(e.target.value) : undefined })}
+                  label="Max Price"
+                />
+                <div className="flex items-end">
+                  <select
+                    value={queryParams.sortBy}
+                    onChange={(e) => handleFilterChange({ sortBy: e.target.value as ProductQueryParams['sortBy'] })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  >
+                    <option value="name">Sort by Name</option>
+                    <option value="sku">Sort by SKU</option>
+                    <option value="price">Sort by Price</option>
+                    <option value="createdAt">Sort by Created</option>
+                    <option value="updatedAt">Sort by Updated</option>
+                  </select>
+                </div>
+                <div className="flex items-end">
+                  <select
+                    value={queryParams.sortOrder}
+                    onChange={(e) => handleFilterChange({ sortOrder: e.target.value as ProductQueryParams['sortOrder'] })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  >
+                    <option value="asc">Ascending</option>
+                    <option value="desc">Descending</option>
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {hasActiveFilters && (
+              <div className="mt-4 flex items-center gap-2">
+                <span className="text-sm text-gray-500">Active filters:</span>
+                {queryParams.search && (
+                  <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">
+                    Search: {queryParams.search}
+                    <Button variant="ghost" size="sm" className="p-0 ml-1" onClick={() => handleFilterChange({ search: '' })}>
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </span>
+                )}
+                {queryParams.minPrice !== undefined && (
+                  <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
+                    Min: {formatCurrency(queryParams.minPrice)}
+                    <Button variant="ghost" size="sm" className="p-0 ml-1" onClick={() => handleFilterChange({ minPrice: undefined })}>
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </span>
+                )}
+                {queryParams.maxPrice !== undefined && (
+                  <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
+                    Max: {formatCurrency(queryParams.maxPrice)}
+                    <Button variant="ghost" size="sm" className="p-0 ml-1" onClick={() => handleFilterChange({ maxPrice: undefined })}>
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </span>
+                )}
+                <Button variant="ghost" size="sm" onClick={clearFilters}>
+                  Clear all
+                </Button>
+              </div>
+            )}
           </div>
+
           <div className="p-6">
             <Table
               columns={columns}
-              data={filteredProducts}
+              data={products}
               keyExtractor={(product) => product.id}
               loading={loading}
-              emptyMessage={searchTerm ? 'No products match your search' : 'No products yet. Create your first product!'}
+              emptyMessage={queryParams.search ? 'No products match your search' : 'No products yet. Create your first product!'}
             />
           </div>
+
+          {/* Pagination */}
+          {meta.totalPages > 1 && (
+            <div className="px-6 py-4 border-t border-gray-100">
+              <div className="flex items-center justify-between">
+                <div className="text-sm text-gray-700">
+                  Showing <span className="font-medium">{(meta.page - 1) * meta.limit + 1}</span> to{' '}
+                  <span className="font-medium">{Math.min(meta.page * meta.limit, meta.total)}</span> of{' '}
+                  <span className="font-medium">{meta.total}</span> results
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => handlePageChange(meta.page - 1)}
+                    disabled={!meta.hasPreviousPage}
+                    aria-label="Previous page"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </Button>
+                  <span className="px-3 text-sm text-gray-700">
+                    Page {meta.page} of {meta.totalPages}
+                  </span>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => handlePageChange(meta.page + 1)}
+                    disabled={!meta.hasNextPage}
+                    aria-label="Next page"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Create/Edit Modal */}

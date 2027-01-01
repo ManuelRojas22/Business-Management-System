@@ -8,6 +8,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { ProductResponseDto } from './dto/product.response.dto';
+import { ProductQueryDto, PaginatedResult, ProductSortBy, SortOrder } from './dto/product-query.dto';
 import { Prisma } from '@prisma/client';
 
 @Injectable()
@@ -39,11 +40,47 @@ export class ProductsService {
     }
   }
 
-  async findAll(): Promise<ProductResponseDto[]> {
-    const products = await this.prisma.product.findMany({
-      orderBy: { createdAt: 'desc' },
-    });
-    return products.map((product) => this.toResponseDto(product));
+  async findAll(query: ProductQueryDto): Promise<PaginatedResult<ProductResponseDto>> {
+    const { page = 1, limit = 10, search, minPrice, maxPrice, sortBy = ProductSortBy.CREATED_AT, sortOrder = SortOrder.DESC } = query;
+
+    const where: Prisma.ProductWhereInput = {};
+
+    if (search) {
+      where.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { sku: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    if (minPrice !== undefined || maxPrice !== undefined) {
+      where.price = {};
+      if (minPrice !== undefined) where.price.gte = minPrice;
+      if (maxPrice !== undefined) where.price.lte = maxPrice;
+    }
+
+    const [products, total] = await Promise.all([
+      this.prisma.product.findMany({
+        where,
+        orderBy: { [sortBy]: sortOrder },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.product.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      data: products.map((product) => this.toResponseDto(product)),
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+      },
+    };
   }
 
   async findOne(id: string): Promise<ProductResponseDto> {

@@ -3,10 +3,9 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Product, CreateProductInput, UpdateProductInput } from '@/types/product';
+import { Product } from '@/types/product';
 import { Button } from './Button';
 import { Input } from './Input';
-import { cn } from '@/lib/utils';
 
 const productSchema = z.object({
   name: z.string().min(1, 'Name is required').max(255, 'Name must be less than 255 characters'),
@@ -31,8 +30,6 @@ export function ProductForm({
   isLoading,
   submitLabel = 'Save',
 }: ProductFormProps) {
-  const isEditing = !!initialData;
-
   const {
     register,
     handleSubmit,
@@ -71,7 +68,6 @@ export function ProductForm({
         placeholder="Enter product name"
         error={errors.name?.message}
         {...register('name')}
-        autoFocus
       />
 
       <Input

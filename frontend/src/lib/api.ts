@@ -1,5 +1,5 @@
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
-import { Product, CreateProductInput, UpdateProductInput, ApiError } from '@/types/product';
+import { Product, CreateProductInput, UpdateProductInput, ProductQueryParams, PaginatedResponse, ApiError } from '@/types/product';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
@@ -38,8 +38,8 @@ class ApiClient {
     );
   }
 
-  async getProducts(): Promise<Product[]> {
-    const response = await this.client.get<Product[]>('/inventory/products');
+  async getProducts(params?: ProductQueryParams): Promise<PaginatedResponse<Product>> {
+    const response = await this.client.get<PaginatedResponse<Product>>('/inventory/products', { params });
     return response.data;
   }
 

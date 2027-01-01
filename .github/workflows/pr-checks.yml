@@ -33,6 +33,9 @@ jobs:
       - name: Generate Prisma Client
         run: pnpm db:generate
 
+      - name: Lint
+        run: pnpm --filter=inventory-service lint && pnpm --filter=api-gateway lint && pnpm --filter=frontend lint
+
       - name: Typecheck
         run: pnpm --filter=inventory-service run build && pnpm --filter=api-gateway run build && pnpm --filter=frontend run build
 
