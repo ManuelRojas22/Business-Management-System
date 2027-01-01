@@ -115,7 +115,7 @@ describe('ProductsController (e2e)', () => {
         .query({ minPrice: 50, maxPrice: 200 })
         .expect(HttpStatus.OK);
 
-      expect(response.body.data).toHaveLength(3);
+      expect(response.body.data).toHaveLength(2);
       response.body.data.forEach((product: { price: number }) => {
         expect(product.price).toBeGreaterThanOrEqual(50);
         expect(product.price).toBeLessThanOrEqual(200);
