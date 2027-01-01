@@ -16,6 +16,12 @@ describe('AuthController (e2e)', () => {
     password: 'password123',
   };
 
+  const registerTestUser = async () =>
+    request(app.getHttpServer())
+      .post('/api/auth/register')
+      .send(registerDto)
+      .expect(HttpStatus.CREATED);
+
   describe('/api/auth/register (POST)', () => {
     it('should register a new user', async () => {
       const response = await request(app.getHttpServer())
@@ -62,10 +68,7 @@ describe('AuthController (e2e)', () => {
 
   describe('/api/auth/login (POST)', () => {
     beforeEach(async () => {
-      await request(app.getHttpServer())
-        .post('/api/auth/register')
-        .send(registerDto)
-        .expect(HttpStatus.CREATED);
+      await registerTestUser();
     });
 
     it('should login successfully', async () => {
@@ -110,6 +113,7 @@ describe('AuthController (e2e)', () => {
     let accessToken: string;
 
     beforeEach(async () => {
+      await registerTestUser();
       const loginResponse = await request(app.getHttpServer())
         .post('/api/auth/login')
         .send(loginDto)
@@ -165,6 +169,7 @@ describe('AuthController (e2e)', () => {
     let refreshToken: string;
 
     beforeEach(async () => {
+      await registerTestUser();
       const loginResponse = await request(app.getHttpServer())
         .post('/api/auth/login')
         .send(loginDto)
@@ -201,6 +206,7 @@ describe('AuthController (e2e)', () => {
     let accessToken: string;
 
     beforeEach(async () => {
+      await registerTestUser();
       const loginResponse = await request(app.getHttpServer())
         .post('/api/auth/login')
         .send(loginDto)
