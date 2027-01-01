@@ -17,13 +17,19 @@ describe('ProductsService', () => {
     updatedAt: new Date(),
   };
 
+  const createMock = jest.fn().mockResolvedValue(mockProduct);
+  const findManyMock = jest.fn().mockResolvedValue([mockProduct]);
+  const findUniqueMock = jest.fn().mockResolvedValue(mockProduct);
+  const updateMock = jest.fn().mockResolvedValue(mockProduct);
+  const deleteMock = jest.fn().mockResolvedValue(mockProduct);
+
   const mockPrismaService = {
     product: {
-      create: jest.fn().mockResolvedValue(mockProduct),
-      findMany: jest.fn().mockResolvedValue([mockProduct]),
-      findUnique: jest.fn().mockResolvedValue(mockProduct),
-      update: jest.fn().mockResolvedValue(mockProduct),
-      delete: jest.fn().mockResolvedValue(mockProduct),
+      create: createMock,
+      findMany: findManyMock,
+      findUnique: findUniqueMock,
+      update: updateMock,
+      delete: deleteMock,
     },
   };
 
@@ -52,7 +58,7 @@ describe('ProductsService', () => {
 
     it('should create a product', async () => {
       const result = await service.create(createDto);
-      expect(mockPrismaService.product.create).toHaveBeenCalledWith({
+      expect(createMock).toHaveBeenCalledWith({
         data: { name: 'Test Product', sku: 'TEST-001', price: 99.99 },
       });
       expect(result).toEqual({
@@ -71,7 +77,7 @@ describe('ProductsService', () => {
         clientVersion: '5.0.0',
         meta: { target: ['sku'] },
       });
-      mockPrismaService.product.create.mockRejectedValueOnce(error);
+      createMock.mockRejectedValueOnce(error);
 
       await expect(service.create(createDto)).rejects.toThrow('already exists');
     });
@@ -80,7 +86,7 @@ describe('ProductsService', () => {
   describe('findAll', () => {
     it('should return all products', async () => {
       const result = await service.findAll();
-      expect(mockPrismaService.product.findMany).toHaveBeenCalledWith({ orderBy: { createdAt: 'desc' } });
+      expect(findManyMock).toHaveBeenCalledWith({ orderBy: { createdAt: 'desc' } });
       expect(result).toHaveLength(1);
     });
   });
@@ -88,12 +94,12 @@ describe('ProductsService', () => {
   describe('findOne', () => {
     it('should return a product by id', async () => {
       const result = await service.findOne('test-id');
-      expect(mockPrismaService.product.findUnique).toHaveBeenCalledWith({ where: { id: 'test-id' } });
+      expect(findUniqueMock).toHaveBeenCalledWith({ where: { id: 'test-id' } });
       expect(result.id).toBe('test-id');
     });
 
     it('should throw NotFoundException if product not found', async () => {
-      mockPrismaService.product.findUnique.mockResolvedValueOnce(null);
+      findUniqueMock.mockResolvedValueOnce(null);
       await expect(service.findOne('non-existent')).rejects.toThrow('not found');
     });
   });
@@ -103,7 +109,7 @@ describe('ProductsService', () => {
 
     it('should update a product', async () => {
       const result = await service.update('test-id', updateDto);
-      expect(mockPrismaService.product.update).toHaveBeenCalledWith({
+      expect(updateMock).toHaveBeenCalledWith({
         where: { id: 'test-id' },
         data: { name: 'Updated Product' },
       });
@@ -115,7 +121,7 @@ describe('ProductsService', () => {
         code: 'P2025',
         clientVersion: '5.0.0',
       });
-      mockPrismaService.product.update.mockRejectedValueOnce(error);
+      updateMock.mockRejectedValueOnce(error);
       await expect(service.update('non-existent', updateDto)).rejects.toThrow('not found');
     });
   });
@@ -123,7 +129,7 @@ describe('ProductsService', () => {
   describe('remove', () => {
     it('should delete a product', async () => {
       await service.remove('test-id');
-      expect(mockPrismaService.product.delete).toHaveBeenCalledWith({ where: { id: 'test-id' } });
+      expect(deleteMock).toHaveBeenCalledWith({ where: { id: 'test-id' } });
     });
 
     it('should throw NotFoundException if product not found', async () => {
@@ -131,7 +137,7 @@ describe('ProductsService', () => {
         code: 'P2025',
         clientVersion: '5.0.0',
       });
-      mockPrismaService.product.delete.mockRejectedValueOnce(error);
+      deleteMock.mockRejectedValueOnce(error);
       await expect(service.remove('non-existent')).rejects.toThrow('not found');
     });
   });
