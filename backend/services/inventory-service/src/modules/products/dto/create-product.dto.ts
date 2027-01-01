@@ -6,17 +6,17 @@ export class CreateProductDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
-  name: string;
+  name!: string;
 
   @ApiProperty({ example: 'LAP-PRO-15', description: 'Unique SKU code' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
-  sku: string;
+  sku!: string;
 
   @ApiProperty({ example: 1299.99, description: 'Product price' })
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
   @Min(0.01)
-  price: number;
+  price!: number;
 }

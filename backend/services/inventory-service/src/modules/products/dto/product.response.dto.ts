@@ -4,26 +4,26 @@ import { Expose, Type } from 'class-transformer';
 export class ProductResponseDto {
   @ApiProperty({ example: 'uuid-string', description: 'Unique product identifier' })
   @Expose()
-  id: string;
+  id!: string;
 
   @ApiProperty({ example: 'Laptop Pro 15', description: 'Product name' })
   @Expose()
-  name: string;
+  name!: string;
 
   @ApiProperty({ example: 'LAP-PRO-15', description: 'Unique SKU code' })
   @Expose()
-  sku: string;
+  sku!: string;
 
   @ApiProperty({ example: 1299.99, description: 'Product price' })
   @Expose()
   @Type(() => Number)
-  price: number;
+  price!: number;
 
   @ApiProperty({ example: '2024-01-15T10:30:00.000Z', description: 'Creation timestamp' })
   @Expose()
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty({ example: '2024-01-15T10:30:00.000Z', description: 'Last update timestamp' })
   @Expose()
-  updatedAt: Date;
+  updatedAt!: Date;
 }

@@ -14,7 +14,8 @@ export class PrismaHealthIndicator extends HealthIndicator {
       await this.prisma.$queryRaw`SELECT 1`;
       return this.getStatus(key, true);
     } catch (error) {
-      throw new HealthCheckError('Database check failed', this.getStatus(key, false, { error: error.message }));
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      throw new HealthCheckError('Database check failed', this.getStatus(key, false, { error: message }));
     }
   }
 }

@@ -7,7 +7,7 @@ const jsxA11yPlugin = require('eslint-plugin-jsx-a11y');
 
 module.exports = [
   {
-    ignores: ['.next/', 'node_modules/', 'dist/', 'build/', '.eslintrc.js', 'eslint.config.js'],
+    ignores: ['.next/', 'next-env.d.ts', 'node_modules/', 'dist/', 'build/', '.eslintrc.js', 'eslint.config.js'],
   },
   {
     files: ['**/*.{ts,tsx}'],
