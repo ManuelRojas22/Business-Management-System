@@ -30,14 +30,34 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Generate Prisma Client
-        run: pnpm db:generate
+      - name: Generate Prisma Client (inventory-service)
+        run: pnpm --filter=inventory-service db:generate
+        working-directory: ./backend/services/inventory-service
 
-      - name: Lint
-        run: pnpm --filter=inventory-service lint && pnpm --filter=api-gateway lint && pnpm --filter=frontend lint
+      - name: Generate Prisma Client (identity-service)
+        run: pnpm --filter=identity-service db:generate
+        working-directory: ./backend/services/identity-service
 
-      - name: Typecheck
-        run: pnpm --filter=inventory-service run build && pnpm --filter=api-gateway run build && pnpm --filter=frontend run build
+      - name: Lint inventory-service
+        run: pnpm --filter=inventory-service lint
+
+      - name: Lint api-gateway
+        run: pnpm --filter=api-gateway lint
+
+      - name: Lint frontend
+        run: pnpm --filter=frontend lint
+
+      - name: Typecheck inventory-service
+        run: pnpm --filter=inventory-service run build
+        working-directory: ./backend/services/inventory-service
+
+      - name: Typecheck api-gateway
+        run: pnpm --filter=api-gateway run build
+        working-directory: ./backend/api-gateway
+
+      - name: Typecheck frontend
+        run: pnpm --filter=frontend run build
+        working-directory: ./frontend
 
   test:
     name: Tests
@@ -73,21 +93,47 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Generate Prisma Client
-        run: pnpm db:generate
+      - name: Generate Prisma Client (inventory-service)
+        run: pnpm --filter=inventory-service db:generate
+        working-directory: ./backend/services/inventory-service
 
-      - name: Run migrations
+      - name: Generate Prisma Client (identity-service)
+        run: pnpm --filter=identity-service db:generate
+        working-directory: ./backend/services/identity-service
+
+      - name: Run migrations (inventory-service)
         run: pnpm --filter=inventory-service db:migrate:prod
+        working-directory: ./backend/services/inventory-service
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexatest
+
+      - name: Run migrations (identity-service)
+        run: pnpm --filter=identity-service db:migrate:prod
+        working-directory: ./backend/services/identity-service
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexatest
 
       - name: Test inventory-service
         run: pnpm --filter=inventory-service test
+        working-directory: ./backend/services/inventory-service
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexatest
 
       - name: Test inventory-service API
         run: pnpm --filter=inventory-service test:e2e
+        working-directory: ./backend/services/inventory-service
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexatest
+
+      - name: Test identity-service
+        run: pnpm --filter=identity-service test
+        working-directory: ./backend/services/identity-service
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexatest
+
+      - name: Test identity-service API
+        run: pnpm --filter=identity-service test:e2e
+        working-directory: ./backend/services/identity-service
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexatest
 
@@ -98,3 +144,6 @@ jobs:
           else
             echo "No Jest config found for api-gateway, skipping tests"
           fi
+        working-directory: .
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexatest
