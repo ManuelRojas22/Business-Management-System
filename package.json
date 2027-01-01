@@ -4,11 +4,11 @@
   "private": true,
   "description": "NexaERP - Multi-tenant ERP SaaS with Microservices",
   "scripts": {
-    "dev": "pnpm --filter=inventory-service dev & pnpm --filter=api-gateway dev & pnpm --filter=frontend dev",
-    "build": "pnpm --filter=inventory-service build && pnpm --filter=api-gateway build && pnpm --filter=frontend build",
-    "db:generate": "pnpm --filter=inventory-service db:generate",
-    "db:push": "pnpm --filter=inventory-service db:push",
-    "db:migrate": "pnpm --filter=inventory-service db:migrate",
+    "dev": "pnpm --filter=inventory-service dev & pnpm --filter=api-gateway dev & pnpm --filter=identity-service dev & pnpm --filter=frontend dev",
+    "build": "pnpm --filter=inventory-service db:generate && pnpm --filter=inventory-service build && pnpm --filter=api-gateway build && pnpm --filter=identity-service db:generate && pnpm --filter=identity-service build && pnpm --filter=frontend build",
+    "db:generate": "pnpm --filter=inventory-service db:generate && pnpm --filter=identity-service db:generate",
+    "db:push": "pnpm --filter=inventory-service db:push && pnpm --filter=identity-service db:push",
+    "db:migrate": "pnpm --filter=inventory-service db:migrate && pnpm --filter=identity-service db:migrate",
     "db:studio": "pnpm --filter=inventory-service db:studio",
     "docker:up": "docker-compose up -d",
     "docker:down": "docker-compose down"

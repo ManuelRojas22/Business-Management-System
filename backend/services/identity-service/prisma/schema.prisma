@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique @db.VarChar(255)
+  passwordHash  String         @db.VarChar(255)
+  name          String?        @db.VarChar(255)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id              String   @id @default(uuid())
+  token           String   @unique @db.VarChar(500)
+  userId          String   @db.VarChar(36)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt       DateTime @db.Timestamp(3)
+  createdAt       DateTime @default(now())
+  revokedAt       DateTime? @db.Timestamp(3)
+  replacedByToken String?  @db.VarChar(500)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
