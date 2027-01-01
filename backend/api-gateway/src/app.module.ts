@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { InventoryProxyModule } from './inventory-proxy/inventory-proxy.module';
+import { AuthProxyModule } from './auth-proxy/auth-proxy.module';
 import { HealthModule } from './health/health.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
@@ -13,6 +14,7 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
       envFilePath: ['.env.local', '.env'],
     }),
     InventoryProxyModule,
+    AuthProxyModule,
     HealthModule,
   ],
   providers: [

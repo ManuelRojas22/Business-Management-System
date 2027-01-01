@@ -10,16 +10,20 @@ import {
   HttpCode,
   HttpStatus,
   ParseUUIDPipe,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { ProductResponseDto } from './dto/product.response.dto';
 import { ProductQueryDto, PaginatedResult, ProductSortBy, SortOrder } from './dto/product-query.dto';
+import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
 
 @ApiTags('products')
 @Controller('inventory/products')
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
@@ -32,6 +36,7 @@ export class ProductsController {
   })
   @ApiResponse({ status: 400, description: 'Validation error' })
   @ApiResponse({ status: 409, description: 'SKU already exists' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async create(@Body() createProductDto: CreateProductDto): Promise<ProductResponseDto> {
     return this.productsService.create(createProductDto);
   }
@@ -66,6 +71,7 @@ export class ProductsController {
       },
     },
   })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async findAll(@Query() query: ProductQueryDto): Promise<PaginatedResult<ProductResponseDto>> {
     return this.productsService.findAll(query);
   }
@@ -78,6 +84,7 @@ export class ProductsController {
     description: 'Product found',
     type: ProductResponseDto,
   })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 404, description: 'Product not found' })
   async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<ProductResponseDto> {
     return this.productsService.findOne(id);
@@ -92,6 +99,7 @@ export class ProductsController {
     type: ProductResponseDto,
   })
   @ApiResponse({ status: 400, description: 'Validation error' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 404, description: 'Product not found' })
   @ApiResponse({ status: 409, description: 'SKU already exists' })
   async update(
@@ -106,6 +114,7 @@ export class ProductsController {
   @ApiOperation({ summary: 'Delete a product' })
   @ApiParam({ name: 'id', description: 'Product UUID' })
   @ApiResponse({ status: 204, description: 'Product deleted successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 404, description: 'Product not found' })
   async remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.productsService.remove(id);

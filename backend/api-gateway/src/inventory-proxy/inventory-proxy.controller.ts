@@ -12,13 +12,17 @@ import {
   HttpCode,
   HttpStatus,
   ParseUUIDPipe,
+  UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { ApiTags, ApiOperation, ApiParam, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiParam, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
 import { InventoryProxyService } from './inventory-proxy.service';
+import { JwtAuthGuard } from '../auth-proxy/jwt-auth.guard';
 
 @ApiTags('inventory')
 @Controller('inventory')
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 export class InventoryProxyController {
   constructor(private readonly proxyService: InventoryProxyService) {}
 
@@ -103,7 +107,6 @@ export class InventoryProxyController {
     res: Response,
   ): Promise<void> {
     try {
-      // Forward relevant headers
       const headers: Record<string, string> = {};
       if (req.headers.authorization) {
         headers.authorization = req.headers.authorization;
@@ -111,10 +114,8 @@ export class InventoryProxyController {
 
       const response = await this.proxyService.forwardRequest(method, path, body, headers);
 
-      // Set response status
       res.status(response.status);
 
-      // Forward response headers (excluding some)
       const excludedHeaders = ['content-length', 'transfer-encoding', 'connection'];
       Object.entries(response.headers).forEach(([key, value]) => {
         if (!excludedHeaders.includes(key.toLowerCase())) {
@@ -122,7 +123,6 @@ export class InventoryProxyController {
         }
       });
 
-      // Send response body
       res.json(response.data);
     } catch (error) {
       throw new BadGatewayException('Failed to connect to inventory service', { cause: error });
