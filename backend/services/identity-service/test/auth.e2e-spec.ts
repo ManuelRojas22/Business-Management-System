@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import request from 'supertest';
-import { app, prisma } from './setup';
+import { app } from './setup';
 import { RegisterDto } from '../src/auth/dto/register.dto';
 import { LoginDto } from '../src/auth/dto/login.dto';
 

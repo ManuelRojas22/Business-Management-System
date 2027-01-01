@@ -33,6 +33,7 @@ coverage
 
 # Prisma
 prisma/migrations/.migration_lock.toml
+generated/
 
 # Turbo
 .turbo

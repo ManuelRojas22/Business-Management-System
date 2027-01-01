@@ -277,6 +277,8 @@ importers:
         specifier: ^5.6.0
         version: 5.9.3
 
+  backend/services/generated/prisma/inventory-client: {}
+
   backend/services/identity-service:
     dependencies:
       '@nestjs/common':
