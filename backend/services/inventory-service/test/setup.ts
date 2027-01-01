@@ -18,8 +18,17 @@ beforeAll(async () => {
   await app.init();
 
   prisma = app.get(PrismaService);
+  
+  // Clean database before tests
+  await prisma.product.deleteMany();
 });
 
 afterAll(async () => {
-  await app.close();
+  // Clean database after tests
+  if (prisma) {
+    await prisma.product.deleteMany();
+  }
+  if (app) {
+    await app.close();
+  }
 });
