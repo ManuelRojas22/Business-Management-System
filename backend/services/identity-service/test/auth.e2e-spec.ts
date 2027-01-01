@@ -16,14 +16,6 @@ describe('AuthController (e2e)', () => {
     password: 'password123',
   };
 
-  beforeEach(async () => {
-    await prisma.user.deleteMany();
-  });
-
-  afterAll(async () => {
-    await prisma.user.deleteMany();
-  });
-
   describe('/api/auth/register (POST)', () => {
     it('should register a new user', async () => {
       const response = await request(app.getHttpServer())

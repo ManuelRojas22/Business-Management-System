@@ -10,14 +10,6 @@ describe('ProductsController (e2e)', () => {
     price: 99.99,
   };
 
-  beforeEach(async () => {
-    await prisma.product.deleteMany();
-  });
-
-  afterAll(async () => {
-    await prisma.product.deleteMany();
-  });
-
   describe('/api/inventory/products (POST)', () => {
     it('should create a product', async () => {
       const response = await request(app.getHttpServer())

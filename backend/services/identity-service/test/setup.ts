@@ -1,11 +1,34 @@
-import { PrismaClient } from '@prisma/client';
+import { INestApplication } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { AppModule } from '../src/app.module';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { configureHttpApp } from '../src/common/configure-http-app';
 
-export const prisma = new PrismaClient();
+export let app: INestApplication;
+export let prisma: PrismaService;
+export let moduleFixture: TestingModule;
 
 beforeAll(async () => {
-  await prisma.$connect();
+  moduleFixture = await Test.createTestingModule({
+    imports: [AppModule],
+  }).compile();
+
+  app = moduleFixture.createNestApplication();
+  configureHttpApp(app);
+  await app.init();
+
+  prisma = app.get(PrismaService);
+  
+  // Clean database before tests
+  await prisma.user.deleteMany();
 });
 
 afterAll(async () => {
-  await prisma.$disconnect();
+  // Clean database after tests
+  if (prisma) {
+    await prisma.user.deleteMany();
+  }
+  if (app) {
+    await app.close();
+  }
 });
