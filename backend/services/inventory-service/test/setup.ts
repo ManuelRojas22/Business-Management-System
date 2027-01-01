@@ -3,10 +3,12 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { configureHttpApp } from '../src/common/configure-http-app';
+import { JwtService } from '@nestjs/jwt';
 
 export let app: INestApplication;
 export let prisma: PrismaService;
 export let moduleFixture: TestingModule;
+export let authToken: string;
 
 beforeAll(async () => {
   moduleFixture = await Test.createTestingModule({
@@ -18,8 +20,10 @@ beforeAll(async () => {
   await app.init();
 
   prisma = app.get(PrismaService);
-  
-  // Clean database before tests
+  authToken = await app.get(JwtService).signAsync({ sub: 'e2e-user', email: 'e2e@example.com' });
+});
+
+beforeEach(async () => {
   await prisma.product.deleteMany();
 });
 
