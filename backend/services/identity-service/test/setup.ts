@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { configureHttpApp } from '../src/common/configure-http-app';
+import { ThrottlerGuard } from '@nestjs/throttler';
 
 export let app: INestApplication;
 export let prisma: PrismaService;
@@ -11,7 +12,10 @@ export let moduleFixture: TestingModule;
 beforeAll(async () => {
   moduleFixture = await Test.createTestingModule({
     imports: [AppModule],
-  }).compile();
+  })
+    .overrideGuard(ThrottlerGuard)
+    .useValue({ canActivate: () => true })
+    .compile();
 
   app = moduleFixture.createNestApplication();
   configureHttpApp(app);
