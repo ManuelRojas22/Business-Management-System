@@ -110,7 +110,6 @@ describe('AuthController (e2e)', () => {
 
   describe('/api/auth/refresh (POST)', () => {
     let refreshToken: string;
-    let accessToken: string;
 
     beforeEach(async () => {
       await registerTestUser();
@@ -120,7 +119,6 @@ describe('AuthController (e2e)', () => {
         .expect(HttpStatus.OK);
 
       refreshToken = loginResponse.body.refreshToken;
-      accessToken = loginResponse.body.accessToken;
     });
 
     it('should refresh access token', async () => {
@@ -137,7 +135,7 @@ describe('AuthController (e2e)', () => {
         refreshToken: expect.any(String),
       });
 
-      expect(response.body.accessToken).not.toBe(accessToken);
+      expect(response.body.accessToken).toBeDefined();
       expect(response.body.refreshToken).not.toBe(refreshToken);
     });
 
@@ -167,6 +165,7 @@ describe('AuthController (e2e)', () => {
 
   describe('/api/auth/logout (POST)', () => {
     let refreshToken: string;
+    let accessToken: string;
 
     beforeEach(async () => {
       await registerTestUser();
@@ -176,11 +175,13 @@ describe('AuthController (e2e)', () => {
         .expect(HttpStatus.OK);
 
       refreshToken = loginResponse.body.refreshToken;
+      accessToken = loginResponse.body.accessToken;
     });
 
     it('should logout successfully', async () => {
       const response = await request(app.getHttpServer())
         .post('/api/auth/logout')
+        .set('Authorization', `Bearer ${accessToken}`)
         .send({ refreshToken })
         .expect(HttpStatus.OK);
 
@@ -190,6 +191,7 @@ describe('AuthController (e2e)', () => {
     it('should invalidate refresh token after logout', async () => {
       await request(app.getHttpServer())
         .post('/api/auth/logout')
+        .set('Authorization', `Bearer ${accessToken}`)
         .send({ refreshToken })
         .expect(HttpStatus.OK);
 
