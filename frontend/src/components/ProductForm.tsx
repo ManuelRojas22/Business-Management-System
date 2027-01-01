@@ -18,7 +18,7 @@ type ProductFormData = z.infer<typeof productSchema>;
 
 interface ProductFormProps {
   initialData?: Product | null;
-  onSubmit: (data: CreateProductInput | UpdateProductInput) => Promise<void>;
+  onSubmit: (data: { name: string; sku: string; price: number }) => Promise<void>;
   onCancel: () => void;
   isLoading?: boolean;
   submitLabel?: string;
@@ -43,7 +43,7 @@ export function ProductForm({
     defaultValues: {
       name: initialData?.name || '',
       sku: initialData?.sku || '',
-      price: initialData?.price || '',
+      price: initialData?.price ?? 0,
     },
   });
 
