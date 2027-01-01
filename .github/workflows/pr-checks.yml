@@ -86,6 +86,11 @@ jobs:
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexatest
 
+      - name: Test inventory-service API
+        run: pnpm --filter=inventory-service test:e2e
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexatest
+
       - name: Test api-gateway (skip if no tests)
         run: |
           if [ -f "backend/api-gateway/jest.config.js" ] || [ -f "backend/api-gateway/jest.config.ts" ] || [ -f "backend/api-gateway/jest.config.json" ]; then

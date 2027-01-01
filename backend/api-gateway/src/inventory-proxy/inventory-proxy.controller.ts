@@ -8,6 +8,7 @@ import {
   Param,
   Req,
   Res,
+  BadGatewayException,
   HttpCode,
   HttpStatus,
   ParseUUIDPipe,
@@ -45,7 +46,8 @@ export class InventoryProxyController {
   @Get('products')
   @ApiOperation({ summary: 'Get all products' })
   async getProducts(@Req() req: Request, @Res() res: Response): Promise<void> {
-    await this.proxyRequest('GET', '/inventory/products', undefined, req, res);
+    const query = new URL(req.originalUrl, 'http://localhost').search;
+    await this.proxyRequest('GET', `/inventory/products${query}`, undefined, req, res);
   }
 
   @Get('products/:id')
@@ -123,12 +125,7 @@ export class InventoryProxyController {
       // Send response body
       res.json(response.data);
     } catch (error) {
-      console.error('Proxy error:', error);
-      res.status(HttpStatus.BAD_GATEWAY).json({
-        statusCode: HttpStatus.BAD_GATEWAY,
-        message: 'Failed to connect to inventory service',
-        error: 'Bad Gateway',
-      });
+      throw new BadGatewayException('Failed to connect to inventory service', { cause: error });
     }
   }
 }

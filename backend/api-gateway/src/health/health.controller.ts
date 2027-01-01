@@ -1,11 +1,15 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { HealthCheck, HealthCheckService } from '@nestjs/terminus';
+import { InventoryHealthIndicator } from './inventory-health.indicator';
 
 @ApiTags('health')
 @Controller('health')
 export class HealthController {
-  constructor(private readonly health: HealthCheckService) {}
+  constructor(
+    private readonly health: HealthCheckService,
+    private readonly inventoryHealth: InventoryHealthIndicator,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Health check endpoint' })
@@ -13,7 +17,7 @@ export class HealthController {
   @ApiResponse({ status: 503, description: 'Service is unhealthy' })
   @HealthCheck()
   check() {
-    return this.health.check([]);
+    return this.health.check([() => this.inventoryHealth.isHealthy('inventory-service')]);
   }
 
   @Get('liveness')
@@ -29,6 +33,6 @@ export class HealthController {
   @ApiResponse({ status: 503, description: 'Service is not ready' })
   @HealthCheck()
   readiness() {
-    return this.health.check([]);
+    return this.health.check([() => this.inventoryHealth.isHealthy('inventory-service')]);
   }
 }

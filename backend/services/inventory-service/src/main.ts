@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, BadRequestException } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { configureHttpApp } from './common/configure-http-app';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -11,27 +11,7 @@ async function bootstrap() {
     credentials: true,
   });
 
-  app.setGlobalPrefix('api');
-
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-      transformOptions: {
-        enableImplicitConversion: true,
-      },
-      exceptionFactory: (errors) => {
-        const messages = errors.map((error) => {
-          const constraints = error.constraints
-            ? Object.values(error.constraints).join(', ')
-            : 'Validation failed';
-          return `${error.property}: ${constraints}`;
-        });
-        return new BadRequestException(messages.join('; '));
-      },
-    }),
-  );
+  configureHttpApp(app);
 
   const config = new DocumentBuilder()
     .setTitle('Inventory Service API')
