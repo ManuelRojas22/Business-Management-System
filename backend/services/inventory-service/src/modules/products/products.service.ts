@@ -9,7 +9,7 @@ import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { ProductResponseDto } from './dto/product.response.dto';
 import { ProductQueryDto, PaginatedResult, ProductSortBy, SortOrder } from './dto/product-query.dto';
-import { Prisma } from '../../../../generated/prisma/inventory-client';
+import { Prisma } from '../../../../../generated/prisma/inventory-client';
 
 @Injectable()
 export class ProductsService {
